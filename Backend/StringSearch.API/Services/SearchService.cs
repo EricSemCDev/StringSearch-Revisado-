@@ -3,23 +3,13 @@ using StringSearch.API.Strategies;
 
 namespace StringSearch.API.Services;
 
-public class SearchService
+public class SearchService : ISearchService
 {
-    private readonly NaiveSearchStrategy _naive;
-    private readonly RabinKarpSearchStrategy _rabinKarp;
-    private readonly KMPSearchStrategy _kmp;
-    private readonly BoyerMooreSearchStrategy _boyerMoore;
+    private readonly IReadOnlyDictionary<string, ISearchStrategy> _strategies;
 
-    public SearchService(
-        NaiveSearchStrategy naive,
-        RabinKarpSearchStrategy rabinKarp,
-        KMPSearchStrategy kmp,
-        BoyerMooreSearchStrategy boyerMoore)
+    public SearchService(IEnumerable<ISearchStrategy> strategies)
     {
-        _naive = naive;
-        _rabinKarp = rabinKarp;
-        _kmp = kmp;
-        _boyerMoore = boyerMoore;
+        _strategies = strategies.ToDictionary(s => s.AlgorithmId, StringComparer.OrdinalIgnoreCase);
     }
 
     public SearchResult Search(SearchCommand command)
@@ -51,30 +41,22 @@ public class SearchService
 
     public List<SearchResult> SearchAllAlgorithms(string text, string pattern)
     {
-        return AllStrategies()
+        return _strategies.Values
             .Select(strategy => strategy.Execute(text, pattern))
             .ToList();
     }
 
     public List<AlgorithmInfo> GetAlgorithmsInfo()
     {
-        return AllStrategies()
+        return _strategies.Values
             .Select(strategy => strategy.GetInfo())
             .ToList();
     }
 
     private ISearchStrategy ResolveStrategy(string algorithmId) =>
-        algorithmId.ToLower() switch
-        {
-            "naive"      => _naive,
-            "rabinkarp"  => _rabinKarp,
-            "kmp"        => _kmp,
-            "boyermoore" => _boyerMoore,
-            _            => throw new ArgumentException(
-                                $"Algoritmo '{algorithmId}' não reconhecido. " +
-                                $"Use: naive, rabinkarp, kmp, boyermoore.")
-        };
-
-    private IEnumerable<ISearchStrategy> AllStrategies() =>
-        [_naive, _rabinKarp, _kmp, _boyerMoore];
+        _strategies.TryGetValue(algorithmId, out var strategy)
+            ? strategy
+            : throw new ArgumentException(
+                $"Algoritmo '{algorithmId}' não reconhecido. " +
+                $"Disponíveis: {string.Join(", ", _strategies.Keys)}.");
 }

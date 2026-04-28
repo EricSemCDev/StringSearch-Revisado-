@@ -7,7 +7,6 @@ import {
   FileContent,
   MultiFileSearchResult,
   SearchResult,
-  StepSearchResult,
 } from '../../core/models/search.models';
 
 @Component({
@@ -24,28 +23,19 @@ export class SearchComponent implements OnInit, OnDestroy {
   uploadedFiles: FileContent[] = [];
 
   isLoading = false;
-  isStepLoading = false;
   isCompareLoading = false;
   errorMessage = '';
 
   searchResult: SearchResult | null = null;
-  stepResult: StepSearchResult | null = null;
   compareResults: SearchResult[] = [];
   multiFileResult: MultiFileSearchResult | null = null;
 
-  currentStepIndex = 0;
-  isPlayingSteps = false;
-  stepPlayInterval: ReturnType<typeof setInterval> | null = null;
-  stepDelay = 400; // ms entre passos
-
-  activeTab: 'search' | 'step' | 'compare' | 'files' = 'search';
+  activeTab: 'search' | 'compare' | 'files' = 'search';
 
   private destroy$ = new Subject<void>();
 
-  // ─── DI seguindo o padrão solicitado ─────────────────────────────────────
   constructor(private searchService: SearchService) {}
 
-  // ─── Lifecycle ────────────────────────────────────────────────────────────
   ngOnInit(): void {
     this.loadAlgorithms();
   }
@@ -53,10 +43,8 @@ export class SearchComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
-    this.clearStepInterval();
   }
 
-  // ─── Load algorithms from API ─────────────────────────────────────────────
   loadAlgorithms(): void {
     this.searchService
       .getAlgorithms()
@@ -67,7 +55,6 @@ export class SearchComponent implements OnInit, OnDestroy {
       });
   }
 
-  // ─── Execute normal search ────────────────────────────────────────────────
   onExecute(): void {
     if (!this.isValid()) return;
 
@@ -91,7 +78,6 @@ export class SearchComponent implements OnInit, OnDestroy {
       });
   }
 
-  // ─── Compare all algorithms ───────────────────────────────────────────────
   onCompareAll(): void {
     if (!this.isValid()) return;
 
@@ -118,7 +104,6 @@ export class SearchComponent implements OnInit, OnDestroy {
       });
   }
 
-  // ─── Multi-file search ────────────────────────────────────────────────────
   onSearchFiles(): void {
     if (this.uploadedFiles.length === 0 || !this.pattern.trim()) return;
 
@@ -145,7 +130,6 @@ export class SearchComponent implements OnInit, OnDestroy {
       });
   }
 
-  // ─── File upload ──────────────────────────────────────────────────────────
   onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
     if (!input.files?.length) return;
@@ -160,7 +144,6 @@ export class SearchComponent implements OnInit, OnDestroy {
           fileName: file.name,
           content: e.target?.result as string,
         });
-        // If all files loaded, auto-set text from first file
         if (this.uploadedFiles.length === 1) {
           this.textInput = this.uploadedFiles[0].content.slice(0, 2000);
         }
@@ -169,52 +152,8 @@ export class SearchComponent implements OnInit, OnDestroy {
     });
   }
 
-  // ─── Step-by-step controls ────────────────────────────────────────────────
-  nextStep(): void {
-    if (this.stepResult && this.currentStepIndex < this.stepResult.steps.length - 1) {
-      this.currentStepIndex++;
-    }
-  }
-
-  prevStep(): void {
-    if (this.currentStepIndex > 0) this.currentStepIndex--;
-  }
-
-  goToStep(index: number): void {
-    this.currentStepIndex = index;
-  }
-
-  togglePlay(): void {
-    if (this.isPlayingSteps) {
-      this.clearStepInterval();
-      this.isPlayingSteps = false;
-    } else {
-      this.isPlayingSteps = true;
-      this.stepPlayInterval = setInterval(() => {
-        if (!this.stepResult || this.currentStepIndex >= this.stepResult.steps.length - 1) {
-          this.clearStepInterval();
-          this.isPlayingSteps = false;
-          return;
-        }
-        this.currentStepIndex++;
-      }, this.stepDelay);
-    }
-  }
-
-  resetSteps(): void {
-    this.clearStepInterval();
-    this.isPlayingSteps = false;
-    this.currentStepIndex = 0;
-  }
-
-  private clearStepInterval(): void {
-    if (this.stepPlayInterval) {
-      clearInterval(this.stepPlayInterval);
-      this.stepPlayInterval = null;
-    }
-  }
-
   // ─── Helpers ──────────────────────────────────────────────────────────────
+
   isValid(): boolean {
     return !!this.textInput.trim() && !!this.pattern.trim();
   }
@@ -223,23 +162,14 @@ export class SearchComponent implements OnInit, OnDestroy {
     return this.algorithms.find((a) => a.id === this.selectedAlgorithm);
   }
 
-  getCompareWinner(): SearchResult | null {
+  get compareWinner(): SearchResult | null {
     if (!this.compareResults.length) return null;
     return this.compareResults.reduce((a, b) =>
       a.totalComparisons < b.totalComparisons ? a : b
     );
   }
 
-  auxiliaryEntries(): [string, unknown][] {
-    if (!this.stepResult?.auxiliaryStructure) return [];
-    return Object.entries(this.stepResult.auxiliaryStructure.data);
-  }
-
   setActiveTab(tab: typeof this.activeTab): void {
     this.activeTab = tab;
-  }
-
-  trackByStep(_: number, step: { stepNumber: number }) {
-    return step.stepNumber;
   }
 }

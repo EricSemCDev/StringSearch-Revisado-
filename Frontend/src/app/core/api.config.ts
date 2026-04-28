@@ -1,5 +1,7 @@
+import { environment } from '../../environments/environment';
+
 export const API_CONFIG = {
-  BASE_URL: 'https://localhost:64872/api', // aqui você muda a url para que gerar ao rodar o backend localmente
+  BASE_URL: environment.apiBaseUrl,
   ENDPOINTS: {
     SEARCH: {
       EXECUTE: '/search/execute',

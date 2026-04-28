@@ -5,10 +5,10 @@ namespace StringSearch.API.Facade;
 
 public class SearchFacade : ISearchFacade
 {
-    private readonly SearchService _searchService;
+    private readonly ISearchService _searchService;
     private readonly ILogger<SearchFacade> _logger;
 
-    public SearchFacade(SearchService searchService, ILogger<SearchFacade> logger)
+    public SearchFacade(ISearchService searchService, ILogger<SearchFacade> logger)
     {
         _searchService = searchService;
         _logger = logger;

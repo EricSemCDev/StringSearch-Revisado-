@@ -6,12 +6,6 @@ export interface SearchCommand {
   algorithm: AlgorithmId;
 }
 
-export interface StepSearchCommand {
-  text: string;
-  pattern: string;
-  algorithm: AlgorithmId;
-}
-
 export interface MultiFileSearchCommand {
   files: FileContent[];
   pattern: string;
@@ -38,34 +32,6 @@ export interface SearchResult {
   theoreticalComplexity: string;
   complexityDescription: string;
   complexityAnalysis: string;
-}
-
-export interface StepSearchResult {
-  algorithm: string;
-  algorithmDisplayName: string;
-  steps: SearchStep[];
-  occurrences: number[];
-  totalOccurrences: number;
-  totalComparisons: number;
-  auxiliaryStructure: AuxiliaryStructure | null;
-}
-
-export interface SearchStep {
-  stepNumber: number;
-  textIndex: number;
-  patternIndex: number;
-  textChar: string;
-  patternChar: string;
-  isMatch: boolean;
-  description: string;
-  patternOffset: number;
-  comparedIndices: number[];
-}
-
-export interface AuxiliaryStructure {
-  name: string;
-  description: string;
-  data: Record<string, unknown>;
 }
 
 export interface MultiFileSearchResult {

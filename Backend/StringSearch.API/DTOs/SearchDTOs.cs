@@ -8,12 +8,6 @@ public record SearchCommand(
     string Algorithm
 );
 
-public record StepSearchCommand(
-    string Text,
-    string Pattern,
-    string Algorithm
-);
-
 public record MultiFileSearchCommand(
     List<FileContent> Files,
     string Pattern,
@@ -37,34 +31,6 @@ public record SearchResult(
     string TheoreticalComplexity,
     string ComplexityDescription,
     string ComplexityAnalysis
-);
-
-public record StepSearchResult(
-    string Algorithm,
-    string AlgorithmDisplayName,
-    List<SearchStep> Steps,
-    List<int> Occurrences,
-    int TotalOccurrences,
-    int TotalComparisons,
-    AuxiliaryStructure? AuxiliaryStructure
-);
-
-public record SearchStep(
-    int StepNumber,
-    int TextIndex,
-    int PatternIndex,
-    char TextChar,
-    char PatternChar,
-    bool IsMatch,
-    string Description,
-    int PatternOffset,
-    List<int> ComparedIndices
-);
-
-public record AuxiliaryStructure(
-    string Name,
-    string Description,
-    Dictionary<string, object> Data
 );
 
 public record MultiFileSearchResult(
