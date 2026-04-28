@@ -459,54 +459,6 @@
 }
 
 // ─── Compare ──────────────────────────────────────────────────────────────────
-.step-card-body {
-    padding: 0.85rem 0.9rem;
-
-    .step-desc {
-      font-size: 0.82rem;
-      line-height: 1.55;
-      color: var(--near-black);
-      margin-bottom: 1rem;
-    }
-
-    .chars-row {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      margin-bottom: 0.6rem;
-    }
-
-    .char-group {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.25rem;
-
-      .char-lbl { font-family: var(--font-mono); font-size: 0.6rem; color: var(--dark-gray); }
-      .char-box {
-        width: 48px; height: 48px;
-        display: flex; align-items: center; justify-content: center;
-        border: 2px solid var(--mid-gray);
-        font-family: var(--font-mono);
-        font-size: 1.4rem;
-        font-weight: 500;
-        background: var(--white);
-        &.match { border-color: var(--match-border); color: var(--match-border); }
-        &.mismatch { border-color: var(--mismatch-border); color: var(--mismatch-border); }
-      }
-    }
-
-    .vs-label { font-family: var(--font-mono); font-size: 0.7rem; color: var(--mid-gray); }
-
-    .step-offset {
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      color: var(--dark-gray);
-    }
-  }
-}
-
-// ─── Compare ──────────────────────────────────────────────────────────────────
 .winner-strip {
   background: var(--near-black);
   color: var(--white);
