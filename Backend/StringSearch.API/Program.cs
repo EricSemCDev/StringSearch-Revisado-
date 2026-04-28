@@ -23,18 +23,18 @@ builder.Services.AddSwaggerGen(c =>
         Title = "String Search API",
         Version = "v1",
         Description = "API para comparação de algoritmos de busca de padrões em strings. " +
-                      "Padrões arquiteturais: Strategy + Facade. Despacho via switch expression."
+                      "Padrões arquiteturais: Strategy + Facade. Despacho via dicionário (OCP-friendly)."
     });
 });
 
-// ─── Strategy: registra cada algoritmo individualmente ───────────────────────
-builder.Services.AddSingleton<NaiveSearchStrategy>();
-builder.Services.AddSingleton<RabinKarpSearchStrategy>();
-builder.Services.AddSingleton<KMPSearchStrategy>();
-builder.Services.AddSingleton<BoyerMooreSearchStrategy>();
+// ─── Strategy: registra como ISearchStrategy para injeção via IEnumerable ────
+builder.Services.AddSingleton<ISearchStrategy, NaiveSearchStrategy>();
+builder.Services.AddSingleton<ISearchStrategy, RabinKarpSearchStrategy>();
+builder.Services.AddSingleton<ISearchStrategy, KMPSearchStrategy>();
+builder.Services.AddSingleton<ISearchStrategy, BoyerMooreSearchStrategy>();
 
-// ─── Service: recebe as strategies individualmente via DI ─────────────────────
-builder.Services.AddSingleton<SearchService>();
+// ─── Service: recebe as strategies via IEnumerable<ISearchStrategy> ──────────
+builder.Services.AddSingleton<ISearchService, SearchService>();
 
 // ─── Facade: ponto único de entrada para o Controller ────────────────────────
 builder.Services.AddSingleton<ISearchFacade, SearchFacade>();

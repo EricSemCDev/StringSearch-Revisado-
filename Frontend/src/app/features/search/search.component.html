@@ -54,7 +54,7 @@
               placeholder="Cole o texto ou carregue um .txt abaixo..."></textarea>
             <div class="field-footer">
               <span class="field-hint">{{ textInput.length }} caracteres</span>
-              <span *ngIf="textInput.length > 400" class="field-hint" style="color:#c0392b">
+              <span *ngIf="textInput.length > 400" class="field-hint field-hint--warn">
                 máx. 500 para passo a passo
               </span>
             </div>
@@ -107,7 +107,7 @@
     <main>
 
       <!-- Empty state -->
-      <div *ngIf="!searchResult && !stepResult && !compareResults.length && !multiFileResult"
+      <div *ngIf="!searchResult && !compareResults.length && !multiFileResult"
         class="panel">
         <div class="empty-state">
           <span class="empty-icon">⌕</span>
@@ -120,15 +120,13 @@
       </div>
 
       <!-- Results panel -->
-      <div *ngIf="searchResult || stepResult || compareResults.length || multiFileResult"
+      <div *ngIf="searchResult || compareResults.length || multiFileResult"
         class="panel results-panel">
 
         <!-- Tabs -->
         <div class="tabs-bar">
           <button class="tab-btn" [class.active]="activeTab==='search'"
             (click)="setActiveTab('search')" *ngIf="searchResult">Resultado</button>
-          <button class="tab-btn" [class.active]="activeTab==='step'"
-            (click)="setActiveTab('step')" *ngIf="stepResult">Passo a Passo</button>
           <button class="tab-btn" [class.active]="activeTab==='compare'"
             (click)="setActiveTab('compare')" *ngIf="compareResults.length">Comparação</button>
           <button class="tab-btn" [class.active]="activeTab==='files'"
@@ -148,12 +146,12 @@
               <span class="metric-lbl">Comparações</span>
             </div>
             <div class="metric-cell">
-              <span class="metric-val">{{ searchResult.executionTimeNs }}<small style="font-size:0.7rem;font-weight:300"> ns</small></span>
+              <span class="metric-val">{{ searchResult.executionTimeNs }}<small class="metric-unit"> ns</small></span>
               <span class="metric-lbl">Tempo</span>
             </div>
           </div>
 
-          <div class="metrics-row" style="margin-bottom:1.5rem">
+          <div class="metrics-row metrics-row--spaced">
             <div class="metric-cell">
               <span class="metric-val">{{ searchResult.textLength }}</span>
               <span class="metric-lbl">Chars no Texto</span>
@@ -163,7 +161,7 @@
               <span class="metric-lbl">Chars no Padrão</span>
             </div>
             <div class="metric-cell">
-              <span class="metric-val" style="font-size:1rem">{{ searchResult.executionTimeMs }} ms</span>
+              <span class="metric-val metric-val--secondary">{{ searchResult.executionTimeMs }} ms</span>
               <span class="metric-lbl">Tempo (ms)</span>
             </div>
           </div>
@@ -186,90 +184,10 @@
 
         </div>
 
-        <!-- ── Tab: Passo a Passo ────────────────────────────────────── -->
-        <div *ngIf="activeTab==='step' && stepResult" class="tab-pane">
-
-          <!-- Auxiliary structure -->
-          <div *ngIf="stepResult.auxiliaryStructure as aux" class="aux-block">
-            <div class="aux-title">{{ aux.name }}</div>
-            <div class="aux-desc">{{ aux.description }}</div>
-            <div class="aux-grid">
-              <div *ngFor="let e of auxiliaryEntries()" class="aux-entry">
-                <span class="aux-k">{{ e[0] }}</span>
-                <span class="aux-v">{{ e[1] }}</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Controls -->
-          <div class="step-controls">
-            <button class="btn btn-sm btn-ghost" (click)="resetSteps()">⏮</button>
-            <button class="btn btn-sm btn-ghost" (click)="prevStep()" [disabled]="currentStepIndex===0">◀</button>
-            <button class="btn btn-sm btn-primary" (click)="togglePlay()">
-              {{ isPlayingSteps ? '⏸ Pausar' : '▶ Play' }}
-            </button>
-            <button class="btn btn-sm btn-ghost" (click)="nextStep()"
-              [disabled]="!stepResult || currentStepIndex >= stepResult.steps.length - 1">▶</button>
-            <span class="step-counter">{{ currentStepIndex + 1 }} / {{ stepResult.steps.length }}</span>
-            <div class="speed-wrap">
-              Vel.
-              <input type="range" min="100" max="1500" step="100" [(ngModel)]="stepDelay" />
-              {{ stepDelay }}ms
-            </div>
-          </div>
-
-          <!-- Current step -->
-          <div *ngIf="stepResult.steps[currentStepIndex] as step"
-            class="step-card" [class.is-match]="step.isMatch" [class.is-mismatch]="!step.isMatch">
-            <div class="step-card-head">
-              <span class="step-num">step #{{ step.stepNumber }}</span>
-              <span class="step-verdict" [class.match]="step.isMatch" [class.mismatch]="!step.isMatch">
-                {{ step.isMatch ? 'Match' : 'Mismatch' }}
-              </span>
-            </div>
-            <div class="step-card-body">
-              <div class="step-desc">{{ step.description }}</div>
-              <div class="chars-row">
-                <div class="char-group">
-                  <span class="char-lbl">texto[{{ step.textIndex }}]</span>
-                  <div class="char-box" [class.match]="step.isMatch" [class.mismatch]="!step.isMatch">
-                    {{ step.textChar }}
-                  </div>
-                </div>
-                <span class="vs-label">vs</span>
-                <div class="char-group">
-                  <span class="char-lbl">padrão[{{ step.patternIndex }}]</span>
-                  <div class="char-box" [class.match]="step.isMatch" [class.mismatch]="!step.isMatch">
-                    {{ step.patternChar }}
-                  </div>
-                </div>
-              </div>
-              <div class="step-offset">Offset do padrão: <strong>{{ step.patternOffset }}</strong></div>
-            </div>
-          </div>
-
-          <!-- Log -->
-          <div class="step-log-title">Log de Comparações</div>
-          <div class="step-log">
-            <div *ngFor="let s of stepResult.steps; let i=index; trackBy: trackByStep"
-              class="log-row" [class.active]="i===currentStepIndex"
-              [class.match]="s.isMatch" [class.mismatch]="!s.isMatch"
-              (click)="goToStep(i)">
-              <span class="log-n">{{ s.stepNumber }}</span>
-              <span class="log-text">{{ s.description }}</span>
-            </div>
-          </div>
-
-          <div class="step-footer">
-            <span>Ocorrências: <strong>{{ stepResult.totalOccurrences }}</strong></span>
-            <span>Total de comparações: <strong>{{ stepResult.totalComparisons }}</strong></span>
-          </div>
-        </div>
-
         <!-- ── Tab: Comparação ───────────────────────────────────────── -->
         <div *ngIf="activeTab==='compare' && compareResults.length" class="tab-pane">
 
-          <div *ngIf="getCompareWinner() as w" class="winner-strip">
+          <div *ngIf="compareWinner as w" class="winner-strip">
             <span class="winner-icon">🏆</span>
             <span class="winner-text">
               Menos comparações: <strong>{{ w.algorithmDisplayName }}</strong>
@@ -277,7 +195,7 @@
             </span>
           </div>
 
-          <div style="overflow-x:auto; margin-bottom: 1.5rem;">
+          <div class="table-scroll">
             <table class="compare-table">
               <thead>
                 <tr>
@@ -291,7 +209,7 @@
               </thead>
               <tbody>
                 <tr *ngFor="let r of compareResults"
-                  [class.row-winner]="r.algorithmDisplayName === getCompareWinner()?.algorithmDisplayName">
+                  [class.row-winner]="r.algorithmDisplayName === compareWinner?.algorithmDisplayName">
                   <td>{{ r.algorithmDisplayName }}</td>
                   <td><code>{{ r.theoreticalComplexity }}</code></td>
                   <td>{{ r.totalOccurrences }}</td>
@@ -310,7 +228,7 @@
               <div class="chart-track">
                 <div class="chart-bar"
                   [style.width.%]="(r.totalComparisons / (compareResults | maxComparisons)) * 100"
-                  [class.winner]="r.algorithmDisplayName === getCompareWinner()?.algorithmDisplayName">
+                  [class.winner]="r.algorithmDisplayName === compareWinner?.algorithmDisplayName">
                 </div>
               </div>
               <span class="chart-val">{{ r.totalComparisons }}</span>
@@ -335,7 +253,7 @@
               <span class="pill">{{ fr.result.totalOccurrences }} ocorrência(s)</span>
               <span class="pill">{{ fr.result.totalComparisons }} comparações</span>
               <span class="pill">{{ fr.result.executionTimeNs }}ns</span>
-              <div *ngIf="fr.result.occurrences.length" class="pos-tags" style="margin-top:0.4rem;width:100%">
+              <div *ngIf="fr.result.occurrences.length" class="pos-tags pos-tags--file">
                 <span *ngFor="let p of fr.result.occurrences" class="pos-tag">{{ p }}</span>
               </div>
             </div>

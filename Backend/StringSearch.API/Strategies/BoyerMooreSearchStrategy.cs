@@ -16,7 +16,7 @@ public class BoyerMooreSearchStrategy : ISearchStrategy
     public AlgorithmInfo GetInfo() => new(
         Id: AlgorithmId,
         DisplayName: AlgorithmDisplayName,
-        Description: "Compara da direita para esquerda usando heurísticas Bad Character e Good Suffix.",
+        Description: "Compara da direita para esquerda usando a heurística Bad Character.",
         BestCase: "O(n/m)",
         AverageCase: "O(n/m)",
         WorstCase: "O(n × m)",

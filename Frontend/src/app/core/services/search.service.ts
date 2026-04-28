@@ -4,26 +4,12 @@ import { Observable } from 'rxjs';
 import { API_CONFIG } from '../api.config';
 import {
   SearchCommand,
-  StepSearchCommand,
   MultiFileSearchCommand,
   SearchResult,
-  StepSearchResult,
   MultiFileSearchResult,
   AlgorithmInfo,
 } from '../models/search.models';
 
-/**
- * SearchService — serviço central de busca.
- *
- * Uso nos componentes:
- *   constructor(private searchService: SearchService) {}
- *
- *   this.searchService.execute(command).subscribe(...)
- *   this.searchService.stepByStep(command).subscribe(...)
- *   this.searchService.multiFile(command).subscribe(...)
- *   this.searchService.compareAll(command).subscribe(...)
- *   this.searchService.getAlgorithms().subscribe(...)
- */
 @Injectable({ providedIn: 'root' })
 export class SearchService {
   private readonly base = API_CONFIG.BASE_URL;
