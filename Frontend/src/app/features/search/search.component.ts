@@ -51,7 +51,7 @@ export class SearchComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (data) => (this.algorithms = data),
-        error: () => (this.errorMessage = 'Não foi possível carregar os algoritmos. Verifique se o backend está rodando.'),
+        error: (err) => (this.errorMessage = this.friendlyError(err, 'Não foi possível carregar os algoritmos. Verifique se o backend está rodando.')),
       });
   }
 
@@ -74,7 +74,7 @@ export class SearchComponent implements OnInit, OnDestroy {
       )
       .subscribe({
         next: (result) => (this.searchResult = result),
-        error: (err) => (this.errorMessage = err?.error ?? 'Erro ao executar busca.'),
+        error: (err) => (this.errorMessage = this.friendlyError(err, 'Erro ao executar busca.')),
       });
   }
 
@@ -100,7 +100,7 @@ export class SearchComponent implements OnInit, OnDestroy {
           this.compareResults = results;
           this.activeTab = 'compare';
         },
-        error: (err) => (this.errorMessage = err?.error ?? 'Erro na comparação.'),
+        error: (err) => (this.errorMessage = this.friendlyError(err, 'Erro na comparação.')),
       });
   }
 
@@ -126,7 +126,7 @@ export class SearchComponent implements OnInit, OnDestroy {
           this.multiFileResult = result;
           this.activeTab = 'files';
         },
-        error: (err) => (this.errorMessage = err?.error ?? 'Erro na busca em arquivos.'),
+        error: (err) => (this.errorMessage = this.friendlyError(err, 'Erro na busca em arquivos.')),
       });
   }
 
@@ -153,6 +153,17 @@ export class SearchComponent implements OnInit, OnDestroy {
   }
 
   // ─── Helpers ──────────────────────────────────────────────────────────────
+
+  private friendlyError(err: unknown, fallback: string): string {
+    if (typeof err === 'string') return err;
+    if (err && typeof err === 'object') {
+      const e = err as Record<string, unknown>;
+      if (typeof e['error'] === 'string') return e['error'];
+      if (e['status'] === 0) return 'Não foi possível conectar ao backend. Verifique se o servidor está rodando.';
+      if (typeof e['message'] === 'string') return e['message'];
+    }
+    return fallback;
+  }
 
   isValid(): boolean {
     return !!this.textInput.trim() && !!this.pattern.trim();
